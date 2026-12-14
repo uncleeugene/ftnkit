@@ -14,6 +14,12 @@ func TestDecode(t *testing.T) {
 		{[]byte("Привет"), "NOSUCH", "CP866", "Привет"}, // valid UTF-8
 		{[]byte{0xf0, 0xd2, 0xc9}, "KOI8-R", "", "При"},
 		{[]byte{0xe9}, "", "", "é"}, // no fallback: Latin-1
+		// IBMPC is the writer's DOS codepage: the reader's, if DOS.
+		{[]byte{0x8f, 0xe0, 0xa8, 0xa2, 0xa5, 0xe2}, "IBMPC", "CP866", "Привет"},
+		{[]byte{0x8f, 0xe0, 0xa8, 0xa2, 0xa5, 0xe2}, "IBMPC 2", "+7_FIDO", "Привет"},
+		{[]byte{0x82}, "IBMPC", "CP850", "é"},
+		{[]byte{0x82}, "IBMPC", "CP1251", "é"}, // not DOS: CP437
+		{[]byte{0x82}, "IBMPC", "", "é"},
 	} {
 		if got := Decode(c.in, c.name, c.fallback); got != c.want {
 			t.Errorf("Decode(%x, %q, %q) = %q, want %q", c.in, c.name, c.fallback, got, c.want)
