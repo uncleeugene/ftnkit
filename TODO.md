@@ -11,5 +11,9 @@ Other programs of the suite keep their own TODO.
 
 ## Done
 
+- `charset`: CHRS `IBMPC` decodes with the reader's DOS codepage (CP866
+  in Russian FidoNet), not always CP437; for v0.1.1, then moread and
+  avocado require it.
+
 - v0.1.0 (2026-12-06): `charset`, `compose` and `mailer` from moread,
   with tests; moread requires it.

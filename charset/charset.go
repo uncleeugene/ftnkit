@@ -55,13 +55,17 @@ func Known(name string) bool {
 }
 
 // Decode turns bytes in the named character set into UTF-8. An unknown or
-// empty name falls back to fallback; bytes that are valid UTF-8 in a
+// empty name falls back to fallback, and so does "IBMPC" when fallback is
+// a DOS codepage (else IBMPC is CP437); bytes that are valid UTF-8 in a
 // message that says nothing about its charset are taken as UTF-8.
 func Decode(b []byte, name, fallback string) string {
 	if name == "" {
 		if isASCII(b) {
 			return string(b)
 		}
+		name = fallback
+	}
+	if isIBMPC(name) && isDOS(fallback) {
 		name = fallback
 	}
 	enc, _, ok := lookup(name)
@@ -133,6 +137,27 @@ func Ident(chrs string) string {
 		return ""
 	}
 	return strings.ToUpper(f[0])
+}
+
+// isIBMPC reports whether a CHRS identifier is "IBMPC": by FTS-5003 the
+// character set of the writer's PC, which is its DOS codepage. In Russian
+// FidoNet that is CP866, not the CP437 of an American PC.
+func isIBMPC(name string) bool {
+	return Ident(name) == "IBMPC"
+}
+
+// isDOS reports whether name is one of the IBM PC (DOS) codepages, the
+// ones an "IBMPC" message can be written in.
+func isDOS(name string) bool {
+	enc, _, ok := lookup(name)
+	if !ok {
+		return false
+	}
+	switch enc {
+	case charmap.CodePage437, charmap.CodePage850, charmap.CodePage852, charmap.CodePage866:
+		return true
+	}
+	return false
 }
 
 func isASCII(b []byte) bool {
