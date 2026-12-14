@@ -65,9 +65,7 @@ func Decode(b []byte, name, fallback string) string {
 		}
 		name = fallback
 	}
-	if isIBMPC(name) && isDOS(fallback) {
-		name = fallback
-	}
+	name = Resolve(name, fallback)
 	enc, _, ok := lookup(name)
 	if !ok {
 		if utf8.Valid(b) {
@@ -137,6 +135,19 @@ func Ident(chrs string) string {
 		return ""
 	}
 	return strings.ToUpper(f[0])
+}
+
+// Resolve returns the character set that name stands for on this
+// system: "IBMPC" (FTS-5003: the PC's own DOS codepage) is local when
+// local is a DOS codepage (CP866 in Russian FidoNet); any other name, and
+// IBMPC with a local set that is not DOS (then CP437), is name itself.
+// Writers resolve an area's charset with it before encoding, so that
+// IBMPC is written the way it is read.
+func Resolve(name, local string) string {
+	if isIBMPC(name) && isDOS(local) {
+		return local
+	}
+	return name
 }
 
 // isIBMPC reports whether a CHRS identifier is "IBMPC": by FTS-5003 the

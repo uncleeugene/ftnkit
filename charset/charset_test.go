@@ -27,6 +27,25 @@ func TestDecode(t *testing.T) {
 	}
 }
 
+func TestResolve(t *testing.T) {
+	for _, c := range [][3]string{
+		{"IBMPC", "CP866", "CP866"},
+		{"ibmpc", "+7_FIDO", "+7_FIDO"},
+		{"IBMPC", "CP1251", "IBMPC"},
+		{"IBMPC", "", "IBMPC"},
+		{"KOI8-R", "CP866", "KOI8-R"},
+		{"", "CP866", ""},
+	} {
+		if got := Resolve(c[0], c[1]); got != c[2] {
+			t.Errorf("Resolve(%q, %q) = %q, want %q", c[0], c[1], got, c[2])
+		}
+	}
+	e, _ := For(Resolve("IBMPC", "CP866"))
+	if out, chrs := e.Encode("Тема"); chrs != "CP866 2" || string(out[0]) != "\x92\xa5\xac\xa0" {
+		t.Errorf("IBMPC area written as %q %q", out, chrs)
+	}
+}
+
 func TestEncode(t *testing.T) {
 	e, ok := For("+7_FIDO")
 	if !ok {
